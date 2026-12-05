@@ -41,7 +41,7 @@ jobs:
           s=re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com/[^"]+">',css,s)
           # Preserve existing data schema; use explicit attendance buttons.
           old='''function item(a,i,k,v,refresh=true)'''
-          new='''function attendance(a,i,v){item(a,i,'present',v)}function attendanceButtons(a,i,value){return '<div class="attendance" role="group" aria-label="Participação">'+[['sim','Sim, participei'],['nao','Não participei'],['','Não informado']].map(([v,t])=>'<button type="button" aria-pressed="'+( (value||'')===v )+'" class="'+((value||'')===v?'primary':'')+'" data-a="'+a+'" data-i="'+i+'" data-v="'+v+'" onclick="attendance(this.dataset.a,Number(this.dataset.i),this.dataset.v)">'+t+'</button>').join('')+'</div>'}function item(a,i,k,v,refresh=true)'''
+          new='''function attendance(a,i,v){item(a,i,'present',v)}function attendanceButtons(a,i,value){return '<div class="attendance" role="group" aria-label="Participação">'+[['sim','Sim, participei'],['nao','Não participei']].map(([v,t])=>'<button type="button" aria-pressed="'+( (value||'')===v )+'" class="'+((value||'')===v?'primary':'')+'" data-a="'+a+'" data-i="'+i+'" data-v="'+v+'" onclick="attendance(this.dataset.a,Number(this.dataset.i),this.dataset.v)">'+t+'</button>').join('')+'</div>'}function item(a,i,k,v,refresh=true)'''
           assert s.count(old)==1
           s=s.replace(old,new)
           for a in ('visits','activities'):
