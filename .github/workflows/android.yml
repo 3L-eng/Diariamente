@@ -1,0 +1,33 @@
+name: Compilar Diariamente Senhor
+on:
+  push:
+    paths:
+      - 'Diariamente_Senhor_Projeto_Android.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: android-actions/setup-android@v3
+      - name: Preparar projeto
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          unzip -q Diariamente_Senhor_Projeto_Android.zip
+      - name: Compilar APK de teste
+        working-directory: Diariamente_Android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Diariamente-Senhor-APK
+          path: Diariamente_Android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
