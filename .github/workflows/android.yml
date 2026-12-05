@@ -49,6 +49,8 @@ jobs:
               assert s.count(old)==1
               s=s.replace(old,"${attendanceButtons('"+a+"',i,v.present)}")
           s=s.replace('</style>','.attendance{display:flex;flex-wrap:wrap;gap:8px}.attendance button{flex:1 1 120px;min-height:44px}</style>',1)
+          assert 'Houve programação hoje?' in s
+          s=s.replace('Houve programação hoje?', 'Houve culto hoje?')
           p.write_text(s)
           g=Path('../../../../build.gradle')
           # assets -> main -> src -> app
