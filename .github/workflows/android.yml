@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'Diariamente_Senhor_Projeto_Android.zip'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,10 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - uses: android-actions/setup-android@v3
       - name: Preparar projeto
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          echo "Android SDK: $ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           unzip -q Diariamente_Senhor_Projeto_Android.zip
       - name: Compilar APK de teste
         working-directory: Diariamente_Android
