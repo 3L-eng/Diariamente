@@ -1,4 +1,4 @@
-name: Compilar Diariamente Senhor 3.1
+name: Compilar Diariamente Senhor 3.2
 on:
   push:
     branches: [main]
@@ -39,7 +39,23 @@ jobs:
           s=p.read_text()
           css="<style>@font-face{font-family:Handlee;src:url('fonts/Handlee-Regular.ttf')}@font-face{font-family:Kalam;src:url('fonts/Kalam-Regular.ttf');font-weight:400}@font-face{font-family:Kalam;src:url('fonts/Kalam-Bold.ttf');font-weight:700}</style>"
           s=re.sub(r'<link rel="stylesheet" href="https://fonts.googleapis.com/[^"]+">',css,s)
+          # Preserve existing data schema; use explicit attendance buttons.
+          old='''function item(a,i,k,v,refresh=true)'''
+          new='''function attendance(a,i,v){item(a,i,'present',v)}function attendanceButtons(a,i,value){return '<div class="attendance" role="group" aria-label="Participação">'+[['sim','Sim, participei'],['nao','Não participei'],['','Não informado']].map(([v,t])=>'<button type="button" aria-pressed="'+( (value||'')===v )+'" class="'+((value||'')===v?'primary':'')+'" data-a="'+a+'" data-i="'+i+'" data-v="'+v+'" onclick="attendance(this.dataset.a,Number(this.dataset.i),this.dataset.v)">'+t+'</button>').join('')+'</div>'}function item(a,i,k,v,refresh=true)'''
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          for a in ('visits','activities'):
+              old="${choices(v.present,`item('"+a+"',${i},'present',this.value)`)}"
+              assert s.count(old)==1
+              s=s.replace(old,"${attendanceButtons('"+a+"',i,v.present)}")
+          s=s.replace('</style>','.attendance{display:flex;flex-wrap:wrap;gap:8px}.attendance button{flex:1 1 120px;min-height:44px}</style>',1)
           p.write_text(s)
+          g=Path('../../../../build.gradle')
+          # assets -> main -> src -> app
+          g=Path('../../../build.gradle')
+          b=g.read_text()
+          assert "versionCode 4; versionName '3.1'" in b
+          g.write_text(b.replace("versionCode 4; versionName '3.1'","versionCode 5; versionName '3.2'"))
           PY
       - name: Compilar versão release
         working-directory: Diariamente_Android
@@ -64,10 +80,10 @@ jobs:
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p dist
           "$TOOLS/zipalign" -f 4 Diariamente_Android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/diariamente-aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/diariamente.p12" --ks-type PKCS12 --ks-key-alias diariamente --ks-pass "file:$RUNNER_TEMP/diariamente-pass" --key-pass "file:$RUNNER_TEMP/diariamente-pass" --out dist/Diariamente-Senhor-3.1.apk "$RUNNER_TEMP/diariamente-aligned.apk"
-          "$TOOLS/apksigner" verify --verbose dist/Diariamente-Senhor-3.1.apk
+          "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/diariamente.p12" --ks-type PKCS12 --ks-key-alias diariamente --ks-pass "file:$RUNNER_TEMP/diariamente-pass" --key-pass "file:$RUNNER_TEMP/diariamente-pass" --out dist/Diariamente-Senhor-3.2.apk "$RUNNER_TEMP/diariamente-aligned.apk"
+          "$TOOLS/apksigner" verify --verbose dist/Diariamente-Senhor-3.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Diariamente-Senhor-3.1-APK
-          path: dist/Diariamente-Senhor-3.1.apk
+          name: Diariamente-Senhor-3.2-APK
+          path: dist/Diariamente-Senhor-3.2.apk
           if-no-files-found: error
