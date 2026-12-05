@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'Diariamente_Senhor_Android_v31.zip'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,7 +58,7 @@ jobs:
           v=json.loads(os.environ['SIGNING_BUNDLE'])
           d=Path(os.environ['RUNNER_TEMP'])
           (d/'diariamente.p12').write_bytes(base64.b64decode(v['keystore'],validate=True))
-          (d/'diariamente-pass').write_text(v['password']+'\n')
+          (d/'diariamente-pass').write_text((v['password']+'\n')*2)
           PY
           unset SIGNING_BUNDLE
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
